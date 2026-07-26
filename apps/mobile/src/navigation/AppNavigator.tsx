@@ -11,12 +11,16 @@ import AddItemScreen from '../screens/HomeBar/AddItemScreen';
 import MakeableScreen from '../screens/Makeable/MakeableScreen';
 import RecommendScreen from '../screens/Recommend/RecommendScreen';
 import MakingScreen from '../screens/Making/MakingScreen';
+import MakeRecordScreen from '../screens/Record/MakeRecordScreen';
+import ArchiveScreen from '../screens/Record/ArchiveScreen';
 
 export type RootStackParamList = {
   Login: undefined;
   Main: undefined;
   RecipeDetail: { id: string };
   AddItem: undefined;
+  Making: { id: string; name: string };
+  MakeRecord: { recipeId: string; recipeName: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -75,6 +79,15 @@ function MainTabs() {
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍾</Text>,
         }}
       />
+      <Tab.Screen
+        name="Archive"
+        component={ArchiveScreen}
+        options={{
+          title: '档案',
+          headerTitle: '我的档案',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>📋</Text>,
+        }}
+      />
     </Tab.Navigator>
   );
 }
@@ -99,6 +112,7 @@ export default function AppNavigator() {
             <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} options={{ title: '配方详情' }} />
             <Stack.Screen name="AddItem" component={AddItemScreen} options={{ title: '添加酒品', presentation: 'modal' }} />
             <Stack.Screen name="Making" component={MakingScreen} options={({ route }: any) => ({ title: route.params?.name || '制作中' })} />
+            <Stack.Screen name="MakeRecord" component={MakeRecordScreen} options={{ title: '记录制作', presentation: 'modal' }} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />

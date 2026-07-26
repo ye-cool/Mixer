@@ -82,10 +82,7 @@ export default function MakingScreen() {
   const standardDrinks = Math.round(((totalVolume * abv) / 100 / 12.7) * 10) / 10;
 
   const handleComplete = () => {
-    Alert.alert('制作完成 🎉', `你完成了「${recipeName}」的制作！记录这次体验？`, [
-      { text: '稍后', style: 'cancel' },
-      { text: '记录', onPress: () => navigation.goBack() },
-    ]);
+    navigation.navigate('MakeRecord' as never, { recipeId, recipeName } as never);
   };
 
   return (
