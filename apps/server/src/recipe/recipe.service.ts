@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Recipe, RecipeStatus } from './recipe.entity';
-import { Ingredient } from './ingredient.entity';
+import { Ingredient, IngredientCategory } from './ingredient.entity';
 import { Step } from './step.entity';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
@@ -19,25 +19,48 @@ export class RecipeService {
   ) {}
 
   async create(userId: string, dto: CreateRecipeDto): Promise<Recipe> {
-    const recipe = this.recipeRepo.create({
-      ...dto,
+    const saved = await this.recipeRepo.save({
+      name: dto.name,
+      description: dto.description,
+      imageUrl: dto.imageUrl,
+      difficulty: dto.difficulty || 'easy',
+      glassType: dto.glassType || 'rocks',
+      tasteProfile: dto.tasteProfile || [],
+      alcoholFeel: dto.alcoholFeel || 'medium',
+      sceneTags: dto.sceneTags || [],
+      budgetLevel: dto.budgetLevel || 'medium',
+      status: (dto.status || 'draft') as RecipeStatus,
       creatorId: userId,
-      status: dto.status || 'draft',
-    });
-    const saved = await this.recipeRepo.save(recipe);
+    } as any);
 
     if (dto.ingredients?.length) {
-      const ingredients = dto.ingredients.map((ing) =>
-        this.ingredientRepo.create({ ...ing, recipeId: saved.id }),
-      );
-      await this.ingredientRepo.save(ingredients);
+      const ingredients = dto.ingredients.map((ing) => ({
+        name: ing.name,
+        category: (ing.category || 'other') as IngredientCategory,
+        amountMl: ing.amountMl,
+        unit: ing.unit || 'ml',
+        abvPercent: ing.abvPercent,
+        isOptional: ing.isOptional || false,
+        allergenTags: ing.allergenTags || [],
+        nonAlcoholicSubstitute: ing.nonAlcoholicSubstitute,
+        recipeId: saved.id,
+      }));
+      await this.ingredientRepo.save(ingredients as any);
     }
 
     if (dto.steps?.length) {
-      const steps = dto.steps.map((step, i) =>
-        this.stepRepo.create({ ...step, recipeId: saved.id, stepNumber: i + 1 }),
-      );
-      await this.stepRepo.save(steps);
+      const steps = dto.steps.map((step, i) => ({
+        instruction: step.instruction,
+        imageUrl: step.imageUrl,
+        durationSeconds: step.durationSeconds,
+        equipmentNeeded: step.equipmentNeeded || [],
+        equipmentSubstitute: step.equipmentSubstitute,
+        failurePoints: step.failurePoints,
+        isOptional: step.isOptional || false,
+        recipeId: saved.id,
+        stepNumber: i + 1,
+      }));
+      await this.stepRepo.save(steps as any);
     }
 
     return this.findById(saved.id);
@@ -79,18 +102,34 @@ export class RecipeService {
 
     if (ingredients) {
       await this.ingredientRepo.delete({ recipeId: id });
-      const newIngredients = ingredients.map((ing) =>
-        this.ingredientRepo.create({ ...ing, recipeId: id }),
-      );
-      await this.ingredientRepo.save(newIngredients);
+      const newIngredients = ingredients.map((ing) => ({
+        name: ing.name,
+        category: (ing.category || 'other') as IngredientCategory,
+        amountMl: ing.amountMl,
+        unit: ing.unit || 'ml',
+        abvPercent: ing.abvPercent,
+        isOptional: ing.isOptional || false,
+        allergenTags: ing.allergenTags || [],
+        nonAlcoholicSubstitute: ing.nonAlcoholicSubstitute,
+        recipeId: id,
+      }));
+      await this.ingredientRepo.save(newIngredients as any);
     }
 
     if (steps) {
       await this.stepRepo.delete({ recipeId: id });
-      const newSteps = steps.map((step, i) =>
-        this.stepRepo.create({ ...step, recipeId: id, stepNumber: i + 1 }),
-      );
-      await this.stepRepo.save(newSteps);
+      const newSteps = steps.map((step, i) => ({
+        instruction: step.instruction,
+        imageUrl: step.imageUrl,
+        durationSeconds: step.durationSeconds,
+        equipmentNeeded: step.equipmentNeeded || [],
+        equipmentSubstitute: step.equipmentSubstitute,
+        failurePoints: step.failurePoints,
+        isOptional: step.isOptional || false,
+        recipeId: id,
+        stepNumber: i + 1,
+      }));
+      await this.stepRepo.save(newSteps as any);
     }
 
     return this.findById(id);
@@ -115,6 +154,6 @@ export class RecipeService {
     await this.recipeRepo.update(id, {
       avgRating: Math.round((totalRating / newCount) * 10) / 10,
       ratingCount: newCount,
-    });
+    } as any);
   }
 }

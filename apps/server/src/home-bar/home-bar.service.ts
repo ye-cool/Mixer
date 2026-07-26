@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HomeBarItem, ItemStatus } from './home-bar.entity';
 import { Alias } from '../recipe/alias.entity';
-import { AddItemDto } from './dto/add-item.dto';
+import { AddItemDto } from './dto/home-bar.dto';
 
 @Injectable()
 export class HomeBarService {
@@ -33,13 +33,13 @@ export class HomeBarService {
       throw new ConflictException('该配料已在酒柜中');
     }
 
-    const item = this.itemRepo.create({
+    const item = {
       userId,
       ingredientName: resolvedName,
-      category: dto.category || 'other',
-      source: dto.source || 'search',
-    });
-    return this.itemRepo.save(item);
+      category: (dto.category || 'other') as any,
+      source: (dto.source || 'search') as any,
+    };
+    return this.itemRepo.save(item as any) as unknown as Promise<HomeBarItem>;
   }
 
   async updateStatus(userId: string, itemId: string, status: ItemStatus): Promise<HomeBarItem> {

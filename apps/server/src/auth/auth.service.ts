@@ -177,7 +177,7 @@ export class AuthService {
   }
 }
 
-interface AuthResult {
+export interface AuthResult {
   accessToken: string;
   refreshToken: string;
   isNewUser: boolean;

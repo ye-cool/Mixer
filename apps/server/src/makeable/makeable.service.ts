@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { Recipe, RecipeStatus } from '../recipe/recipe.entity';
 import { Ingredient } from '../recipe/ingredient.entity';
 import { HomeBarItem } from '../home-bar/home-bar.entity';
@@ -122,9 +122,4 @@ export class MakeableService {
       .sort((a, b) => b.unlockCount - a.unlockCount)
       .slice(0, limit);
   }
-}
-
-// helper
-function In<T>(arr: T[]): T[] {
-  return arr as T[];
 }

@@ -239,13 +239,13 @@ export class SeedService {
     ];
 
     for (const { recipe, ingredients, steps } of recipes) {
-      const saved = await this.recipeRepo.save(this.recipeRepo.create(recipe));
+      const saved = await this.recipeRepo.save(recipe as any);
       for (const ing of ingredients) {
-        await this.ingredientRepo.save(this.ingredientRepo.create({ ...ing, recipeId: saved.id }));
+        await this.ingredientRepo.save({ ...ing, recipeId: saved.id } as any);
       }
       for (let i = 0; i < steps.length; i++) {
         await this.stepRepo.save(
-          this.stepRepo.create({ ...steps[i], recipeId: saved.id, stepNumber: i + 1 }),
+          { ...steps[i], recipeId: saved.id, stepNumber: i + 1 } as any,
         );
       }
     }

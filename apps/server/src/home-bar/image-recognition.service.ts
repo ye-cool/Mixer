@@ -4,7 +4,7 @@ import { Repository, ILike } from 'typeorm';
 import { Alias } from '../recipe/alias.entity';
 import { Brand } from '../recipe/brand.entity';
 
-interface RecognitionCandidate {
+export interface RecognitionCandidate {
   ingredientName: string;
   brandName: string | null;
   confidence: number;
