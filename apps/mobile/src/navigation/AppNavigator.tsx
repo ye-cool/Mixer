@@ -8,6 +8,8 @@ import RecipeListScreen from '../screens/Recipe/RecipeListScreen';
 import RecipeDetailScreen from '../screens/Recipe/RecipeDetailScreen';
 import HomeBarScreen from '../screens/HomeBar/HomeBarScreen';
 import AddItemScreen from '../screens/HomeBar/AddItemScreen';
+import MakeableScreen from '../screens/Makeable/MakeableScreen';
+import RecommendScreen from '../screens/Recommend/RecommendScreen';
 
 export type RootStackParamList = {
   Login: undefined;
@@ -43,6 +45,24 @@ function MainTabs() {
           title: '配方',
           headerTitle: 'Mixer',
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍸</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="Makeable"
+        component={MakeableScreen}
+        options={{
+          title: '可做',
+          headerTitle: '可做酒单',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>✅</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="Recommend"
+        component={RecommendScreen}
+        options={{
+          title: '推荐',
+          headerTitle: '智能推荐',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>✨</Text>,
         }}
       />
       <Tab.Screen

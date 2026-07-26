@@ -6,6 +6,8 @@ import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { RecipeModule } from './recipe/recipe.module';
 import { HomeBarModule } from './home-bar/home-bar.module';
+import { MakeableModule } from './makeable/makeable.module';
+import { RecommendModule } from './recommend/recommend.module';
 import { getDatabaseConfig } from './config/database.config';
 
 @Module({
@@ -23,6 +25,8 @@ import { getDatabaseConfig } from './config/database.config';
     AuthModule,
     RecipeModule,
     HomeBarModule,
+    MakeableModule,
+    RecommendModule,
   ],
   controllers: [AppController],
 })
