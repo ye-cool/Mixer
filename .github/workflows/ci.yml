@@ -1,0 +1,74 @@
+name: Mixer CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mixer_dev
+          POSTGRES_PASSWORD: mixer_dev
+          POSTGRES_DB: mixer_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    strategy:
+      matrix:
+        project: [apps/server, packages/shared]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ${{ matrix.project }}
+
+      - name: Lint
+        run: npm run lint
+        working-directory: ${{ matrix.project }}
+        continue-on-error: true
+
+      - name: Test
+        run: npm test -- --passWithNoTests
+        working-directory: ${{ matrix.project }}
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: mixer_dev
+          DB_PASSWORD: mixer_dev
+          DB_DATABASE: mixer_dev
+          NODE_ENV: ci
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+
+      - name: Build
+        run: npm run build
+        working-directory: ${{ matrix.project }}
+        continue-on-error: true

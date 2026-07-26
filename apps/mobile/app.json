@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Mixer",
+    "slug": "mixer",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#1A1A2E"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mixer.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Mixer 使用相机扫描酒瓶条形码和拍照识别酒品",
+        "NSPhotoLibraryUsageDescription": "Mixer 访问相册以选择酒品照片和制作成品图",
+        "NSPhotoLibraryAddUsageDescription": "Mixer 保存分享卡片到相册"
+      }
+    },
+    "android": {
+      "package": "com.mixer.app",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#1A1A2E"
+      }
+    },
+    "plugins": [
+      "expo-camera",
+      "expo-image-picker",
+      "expo-secure-store"
+    ]
+  }
+}
