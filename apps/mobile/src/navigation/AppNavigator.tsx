@@ -1,24 +1,67 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Text } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
 import LoginScreen from '../screens/Auth/LoginScreen';
-import HomeScreen from '../screens/HomeScreen';
+import RecipeListScreen from '../screens/Recipe/RecipeListScreen';
 import RecipeDetailScreen from '../screens/Recipe/RecipeDetailScreen';
+import HomeBarScreen from '../screens/HomeBar/HomeBarScreen';
+import AddItemScreen from '../screens/HomeBar/AddItemScreen';
 
 export type RootStackParamList = {
   Login: undefined;
-  Home: undefined;
+  Main: undefined;
   RecipeDetail: { id: string };
+  AddItem: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator();
+
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: '#1A1A2E' },
+        headerTintColor: '#FFFFFF',
+        tabBarStyle: {
+          backgroundColor: '#1A1A2E',
+          borderTopColor: '#2A2A3E',
+          paddingBottom: 6,
+          paddingTop: 6,
+          height: 60,
+        },
+        tabBarActiveTintColor: '#E94560',
+        tabBarInactiveTintColor: '#8A8A9A',
+      }}
+    >
+      <Tab.Screen
+        name="Recipes"
+        component={RecipeListScreen}
+        options={{
+          title: '配方',
+          headerTitle: 'Mixer',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍸</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="HomeBar"
+        component={HomeBarScreen}
+        options={{
+          title: '酒柜',
+          headerTitle: '我的酒柜',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍾</Text>,
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
 
 export default function AppNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  if (isLoading) {
-    return null;
-  }
+  if (isLoading) return null;
 
   return (
     <NavigationContainer>
@@ -31,23 +74,12 @@ export default function AppNavigator() {
       >
         {isAuthenticated ? (
           <>
-            <Stack.Screen
-              name="Home"
-              component={HomeScreen}
-              options={{ title: 'Mixer' }}
-            />
-            <Stack.Screen
-              name="RecipeDetail"
-              component={RecipeDetailScreen}
-              options={{ title: '配方详情' }}
-            />
+            <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+            <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} options={{ title: '配方详情' }} />
+            <Stack.Screen name="AddItem" component={AddItemScreen} options={{ title: '添加酒品', presentation: 'modal' }} />
           </>
         ) : (
-          <Stack.Screen
-            name="Login"
-            component={LoginScreen}
-            options={{ headerShown: false }}
-          />
+          <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
         )}
       </Stack.Navigator>
     </NavigationContainer>
