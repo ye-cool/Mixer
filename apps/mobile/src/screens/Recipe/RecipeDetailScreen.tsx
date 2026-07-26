@@ -3,11 +3,12 @@ import {
   View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { fetchRecipeDetail, RecipeFullDetail } from '../../services/recipeApi';
 
 export default function RecipeDetailScreen() {
   const route = useRoute<any>();
+  const navigation = useNavigation<any>();
   const { id } = route.params;
   const [detail, setDetail] = useState<RecipeFullDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,10 +105,15 @@ export default function RecipeDetailScreen() {
           ))}
         </View>
 
-        {/* 底部跟做按钮 */}
-        <TouchableOpacity style={styles.makeButton}>
-          <Text style={styles.makeButtonText}>🍸 跟做了</Text>
-        </TouchableOpacity>
+        {/* 底部操作栏 */}
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={styles.makeButton}
+            onPress={() => navigation.navigate('Making', { id: recipe.id, name: recipe.name })}
+          >
+            <Text style={styles.makeButtonText}>🍸 开始制作</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

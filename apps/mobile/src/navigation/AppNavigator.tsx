@@ -10,6 +10,7 @@ import HomeBarScreen from '../screens/HomeBar/HomeBarScreen';
 import AddItemScreen from '../screens/HomeBar/AddItemScreen';
 import MakeableScreen from '../screens/Makeable/MakeableScreen';
 import RecommendScreen from '../screens/Recommend/RecommendScreen';
+import MakingScreen from '../screens/Making/MakingScreen';
 
 export type RootStackParamList = {
   Login: undefined;
@@ -97,6 +98,7 @@ export default function AppNavigator() {
             <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
             <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} options={{ title: '配方详情' }} />
             <Stack.Screen name="AddItem" component={AddItemScreen} options={{ title: '添加酒品', presentation: 'modal' }} />
+            <Stack.Screen name="Making" component={MakingScreen} options={({ route }: any) => ({ title: route.params?.name || '制作中' })} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
