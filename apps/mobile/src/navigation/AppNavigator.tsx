@@ -3,10 +3,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../hooks/useAuth';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import HomeScreen from '../screens/HomeScreen';
+import RecipeDetailScreen from '../screens/Recipe/RecipeDetailScreen';
 
 export type RootStackParamList = {
   Login: undefined;
   Home: undefined;
+  RecipeDetail: { id: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -28,11 +30,18 @@ export default function AppNavigator() {
         }}
       >
         {isAuthenticated ? (
-          <Stack.Screen
-            name="Home"
-            component={HomeScreen}
-            options={{ title: 'Mixer' }}
-          />
+          <>
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{ title: 'Mixer' }}
+            />
+            <Stack.Screen
+              name="RecipeDetail"
+              component={RecipeDetailScreen}
+              options={{ title: '配方详情' }}
+            />
+          </>
         ) : (
           <Stack.Screen
             name="Login"

@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
+import { RecipeModule } from './recipe/recipe.module';
 import { getDatabaseConfig } from './config/database.config';
 
 @Module({
@@ -19,6 +20,7 @@ import { getDatabaseConfig } from './config/database.config';
     }),
     UserModule,
     AuthModule,
+    RecipeModule,
   ],
   controllers: [AppController],
 })
