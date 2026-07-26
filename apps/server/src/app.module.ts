@@ -9,6 +9,8 @@ import { HomeBarModule } from './home-bar/home-bar.module';
 import { MakeableModule } from './makeable/makeable.module';
 import { RecommendModule } from './recommend/recommend.module';
 import { RecordModule } from './record/record.module';
+import { SocialModule } from './social/social.module';
+import { SafetyModule } from './safety/safety.module';
 import { getDatabaseConfig } from './config/database.config';
 
 @Module({
@@ -29,6 +31,8 @@ import { getDatabaseConfig } from './config/database.config';
     MakeableModule,
     RecommendModule,
     RecordModule,
+    SocialModule,
+    SafetyModule,
   ],
   controllers: [AppController],
 })
