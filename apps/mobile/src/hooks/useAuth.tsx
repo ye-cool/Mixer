@@ -49,13 +49,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = useCallback(async (token: string, refreshToken: string, userData: AuthUser) => {
-    await Promise.all([
-      SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token),
-      SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken),
-      SecureStore.setItemAsync(USER_KEY, JSON.stringify(userData)),
-    ]);
-    setAccessToken(token);
-    setUser(userData);
+    console.log('[Auth] login called, saving to storage...');
+    try {
+      await Promise.all([
+        SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token),
+        SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken),
+        SecureStore.setItemAsync(USER_KEY, JSON.stringify(userData)),
+      ]);
+      console.log('[Auth] storage saved, updating state...');
+      setAccessToken(token);
+      setUser(userData);
+      console.log('[Auth] state updated, isAuthenticated will be true next render');
+    } catch (e) {
+      console.error('[Auth] login failed:', e);
+      // Fallback: set state even if storage fails
+      setAccessToken(token);
+      setUser(userData);
+    }
   }, []);
 
   const logout = useCallback(async () => {
