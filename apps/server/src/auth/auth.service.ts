@@ -32,9 +32,13 @@ export class AuthService {
     this.smsCache.set(phone, { code, expiresAt });
     this.cooldownCache.set(phone, now + 60 * 1000); // 60 秒冷却
 
-    // MVP: 日志输出验证码，生产环境对接 SMS API
-    console.log(`[SMS] Verification code for ${phone}: ${code}`);
+    // MVP: 开发环境直接返回验证码，生产环境对接 SMS API
+    if (this.configService.get('NODE_ENV') !== 'production') {
+      console.log(`[SMS] Verification code for ${phone}: ${code} (dev mode — returned in response)`);
+      return { cooldown: 60, code };
+    }
 
+    console.log(`[SMS] Verification code for ${phone}: ${code}`);
     return { cooldown: 60 };
   }
 

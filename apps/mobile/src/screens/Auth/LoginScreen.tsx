@@ -33,6 +33,10 @@ export default function LoginScreen() {
       const result = await sendCode(phone);
       setCooldown(result.cooldown);
       setStep('code');
+      // 开发环境：API 直接返回验证码，自动填入
+      if ((result as any).code) {
+        setCode((result as any).code);
+      }
     } catch (err: any) {
       Alert.alert('发送失败', err.message);
     }
