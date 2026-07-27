@@ -19,7 +19,7 @@ export class AuthService {
 
   // ==================== 验证码 ====================
 
-  async sendCode(phone: string): Promise<{ cooldown: number }> {
+  async sendCode(phone: string): Promise<{ cooldown: number; code?: string }> {
     const now = Date.now();
     const cooldownEnd = this.cooldownCache.get(phone);
     if (cooldownEnd && now < cooldownEnd) {
