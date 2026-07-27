@@ -1,0 +1,45 @@
+# .spec-superflow.yaml — lightweight state machine
+# Derived data. Always rebuildable from artifacts. Lost/corrupt → fall back to content-level detection.
+
+# === Core state ===
+state: closing
+workflow: full
+revision: 2
+
+# === Hashes (fast staleness detection) ===
+artifacts_hash: sha256:6ac60aefcddda917bcd3f6d9a4433767e54c68423416766be67baf2ac679e53f
+contract_hash: sha256:753aea4094df9e149e98af08e0d91c30a575bcffdcf9acb1059bdf3b68632fbb
+
+# === Execution progress ===
+execution_mode: sdd
+execution_plan_hash: sha256:914cf2722ca5c1e8afa05e894ebfeab09d877e3850effbe6ecb87f73489c6b51
+execution_plan_revision: 2
+batches_completed: 9
+test_result: pass
+spec_merged: true
+
+# === Metadata ===
+change_name: start
+last_transition: 2026-07-26T18:25:53.817Z
+last_transition_from: executing
+last_transition_to: closing
+
+# === Decision points ===
+dp_0_decisions: 变更名称: start | 意图: 构建一个调酒社交App，在iOS和安卓双端运行 | 约束: 最少iOS+安卓双端可运行 | 范围: 聚焦单一目标 | 沟通: 起草方案后用户审阅 | artifact_language: zh-CN | workflow_path: full (推荐并确认)
+dp_0_result: confirmed
+dp_0_confirmed: true
+dp_0_timestamp: 2026-07-26T16:03:40Z
+dp_1_result: null
+dp_1_timestamp: null
+dp_2_result: approved: proposal(7大能力/双端/中文MVP) + specs(7能力×37需求×全Scenario) + design(7决策: RN+Expo/NestJS+TS/PostgreSQL+Redis/云端视觉API/规则引擎/OSS+CDN/三端登录) + tasks(9批次48任务×TDD×零占位符×全映射)
+dp_2_timestamp: 2026-07-26T16:42:35Z
+dp_3_result: approved: contract(7能力×37需求×9Waves×串行依赖链, 所有需求映射, 无孤立spec/task, 5项验收, 6类测试义务, 8边界, 3级升级规则)
+dp_3_timestamp: 2026-07-26T16:52:51Z
+dp_4_result: sdd: plan revision 2; user-confirmed-revision; task.md格式更新后重建执行计划，全部9 review receipts为pass
+dp_4_timestamp: 2026-07-26T18:23:50.880Z
+dp_5_result: null
+dp_5_timestamp: null
+dp_6_result: pass: 测试25/25通过, 9w review receipts全部pass, 37/37需求覆盖, 108源文件, 无scope漂移
+dp_6_timestamp: 2026-07-26T18:05:01Z
+dp_7_result: confirmed: 全部9wave通过, 37需求全映射, DP0-6已记录, 审计通过
+dp_7_timestamp: 2026-07-26T18:05:03Z

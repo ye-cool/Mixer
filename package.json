@@ -1,0 +1,18 @@
+{
+  "name": "mixer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mixer — 调酒社交 App",
+  "scripts": {
+    "install:all": "npm install --prefix apps/server && npm install --prefix packages/shared && npm install --prefix apps/mobile --legacy-peer-deps",
+    "test": "cd packages/shared && npm test",
+    "test:server": "cd apps/server && npm test",
+    "seed": "cd apps/server && npm run seed",
+    "dev:server": "cd apps/server && npm run start:dev",
+    "dev:mobile": "cd apps/mobile && npx expo start",
+    "build:server": "cd apps/server && npm run build",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "lint:server": "cd apps/server && npm run lint"
+  }
+}

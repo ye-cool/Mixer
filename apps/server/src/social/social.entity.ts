@@ -21,8 +21,8 @@ export class Comment {
   @Column('uuid') @Index() recipeId: string;
   @Column('uuid') userId: string;
   @Column('text') content: string;
-  @Column({ nullable: true }) imageUrl: string | null;
-  @Column({ nullable: true }) parentId: string | null;
+  @Column({ type: 'varchar', length: 512, nullable: true }) imageUrl: string | null;
+  @Column({ type: 'varchar', length: 36, nullable: true }) parentId: string | null;
   @Column({ default: false }) isHidden: boolean;
   @Column({ default: 0 }) reportCount: number;
   @CreateDateColumn() createdAt: string;
@@ -35,7 +35,7 @@ export class Challenge {
 
   @Column() title: string;
   @Column('text') description: string;
-  @Column({ nullable: true }) coverImageUrl: string | null;
+  @Column({ type: 'varchar', length: 512, nullable: true }) coverImageUrl: string | null;
   @Column() startDate: string;
   @Column() endDate: string;
   @Column({ default: 'active' }) status: string;

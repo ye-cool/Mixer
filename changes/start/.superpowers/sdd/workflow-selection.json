@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "available_modes": [
+    "full",
+    "hotfix",
+    "tweak"
+  ],
+  "facts": {
+    "task_count": 25,
+    "file_count": 60,
+    "config_doc_only": "no",
+    "schema_api_change": "yes",
+    "new_module": "yes",
+    "uncertainty": "low"
+  },
+  "missing_facts": [],
+  "status": "ready",
+  "recommendation": {
+    "mode": "full",
+    "reasons": [
+      "Risk or uncertainty requires the full workflow."
+    ]
+  },
+  "created_at": "2026-07-26T15:58:25.708Z",
+  "selection": {
+    "mode": "full",
+    "reason": "从零构建双端调酒社交App，涉及大量功能模块与数据架构，需要完整规划流程",
+    "followed_recommendation": true,
+    "acknowledged_non_recommendation": false,
+    "selected_at": "2026-07-26T16:02:42.545Z"
+  },
+  "hash": "sha256:daca5629b0b377231029e3a5d1947246cb2d8c42bc7aa1aa7896cf6db60a52ef"
+}
