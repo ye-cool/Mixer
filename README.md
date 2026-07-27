@@ -49,7 +49,7 @@ Mixer/
 │       └── src/validators/  # 单位换算 + ABV/标准杯计算
 │
 ├── changes/
-│   └── start/           # 规格文档（proposal/specs/design/tasks/contract）
+│   └── start/           # 规格文档（proposal/specs/design/tasks/contract/audit）
 │
 ├── docker-compose.yml   # 本地 PostgreSQL + Redis
 └── .github/workflows/   # CI 流水线
@@ -66,38 +66,35 @@ Mixer/
 ### 1. 启动数据库
 
 ```bash
-# 使用 Docker（推荐）
 docker compose up -d
 
-# 验证数据库就绪
-docker compose ps
+# 验证
+docker exec mixer-postgres pg_isready
+docker exec mixer-redis redis-cli ping
 ```
 
 ### 2. 安装依赖
 
 ```bash
-# 后端
-cd apps/server && npm install
+# 依次安装三个子项目
+npm install --prefix apps/server
+npm install --prefix packages/shared
+npm install --prefix apps/mobile --legacy-peer-deps
 
-# 共享包
-cd ../../packages/shared && npm install
-
-# 前端
-cd ../../apps/mobile && npm install
+# 或者一次性安装
+npm run install:all
 ```
 
 ### 3. 配置环境变量
 
 ```bash
-cd apps/server
-cp .env.example .env
-# 编辑 .env，至少修改 JWT_SECRET 为随机字符串
+cp apps/server/.env.example apps/server/.env
+# 编辑 .env，至少把 JWT_SECRET 改成随机字符串
 ```
 
 ### 4. 运行种子数据
 
 ```bash
-cd apps/server
 npm run seed
 # 写入 43 条中文别名、13 个品牌映射、3 个经典配方
 ```
@@ -106,12 +103,10 @@ npm run seed
 
 ```bash
 # 终端 1 — 启动后端（http://localhost:3000）
-cd apps/server
-npm run start:dev
+npm run dev:server
 
 # 终端 2 — 启动前端
-cd apps/mobile
-npx expo start
+npm run dev:mobile
 # 扫描终端中的二维码或按 i（iOS 模拟器）/ a（Android 模拟器）
 ```
 
@@ -122,10 +117,37 @@ npx expo start
 curl http://localhost:3000/api/v1/health
 # → {"status":"ok","service":"mixer-server","version":"0.1.0"}
 
+# API 快速测试
+# 发送验证码（控制台日志输出 6 位验证码）
+curl -s -X POST http://localhost:3000/api/v1/auth/send-code \
+  -H "Content-Type: application/json" \
+  -d '{"phone":"13800138000"}'
+# → {"status":"ok","cooldown":60}
+
+# 用验证码登录（替换 $CODE 为实际验证码）
+curl -s -X POST http://localhost:3000/api/v1/auth/login/phone \
+  -H "Content-Type: application/json" \
+  -d '{"phone":"13800138000","code":"'$CODE'","birthDate":"1998-08-20"}'
+# → {"status":"ok","data":{"accessToken":"...","user":{...}}}
+
 # 运行测试
-cd packages/shared && npm test
+npm test
 # → 25 tests passed
 ```
+
+## 根级 npm 脚本
+
+项目根提供了便捷脚本（定义在 `package.json`）：
+
+| 命令 | 作用 |
+|------|------|
+| `npm run dev:server` | 启动 NestJS 后端（watch 模式，端口 3000） |
+| `npm run dev:mobile` | 启动 Expo 前端 |
+| `npm test` | 运行共享包测试 |
+| `npm run seed` | 运行种子数据 |
+| `npm run build:server` | 编译后端 |
+| `npm run db:up` / `db:down` | 启停 PostgreSQL + Redis |
+| `npm run install:all` | 一次性安装所有依赖 |
 
 ## 功能矩阵（MVP）
 
@@ -137,8 +159,76 @@ cd packages/shared && npm test
 | ✨ 智能推荐 | 酸甜苦/酒感/度数/预算/场景 5维筛选 | Tab「推荐」 |
 | 🔧 分步制作 | 步骤引导 + 计时器 + 单位换算 + 失败提醒 | 配方详情→开始制作 |
 | 📋 记录分享 | 跟做评分 + 替代项 + 分享卡 + 个人档案 | Tab「档案」 |
-| 👥 轻社区 | 关注 + 评论 + 主题挑战 + 复做排行榜 | （API 就绪，页面预留） |
+| 👥 轻社区 | 关注 + 评论 + 主题挑战 + 复做排行榜 | API 就绪，页面预留 |
 | 🛡️ 安全合规 | 18+ 门槛 + 适量饮酒提示 + 酒驾提醒 + 过敏原 | 注册/配方/制作页 |
+
+## API 端点一览
+
+### 公开接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| `GET` | `/api/v1/health` | 健康检查 |
+| `POST` | `/api/v1/auth/send-code` | 发送短信验证码 |
+| `POST` | `/api/v1/auth/login/phone` | 手机号验证码登录 |
+| `POST` | `/api/v1/auth/login/wechat` | 微信 OAuth 登录 |
+| `POST` | `/api/v1/auth/login/apple` | Apple ID 登录 |
+| `POST` | `/api/v1/auth/refresh` | 刷新 Access Token |
+| `GET` | `/api/v1/recipes` | 配方列表（分页） |
+| `GET` | `/api/v1/recipes/search?q=xxx` | 配方搜索 |
+| `GET` | `/api/v1/recipes/:id` | 配方详情 |
+
+### 需认证接口（Header: `Authorization: Bearer <token>`）
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| `GET/PATCH` | `/api/v1/user/profile` | 个人资料 |
+| `POST/GET` | `/api/v1/recipes` | 创建配方 / 列表 |
+| `PATCH/DELETE` | `/api/v1/recipes/:id` | 编辑/删除自己的配方 |
+| `GET` | `/api/v1/home-bar` | 查看酒柜 |
+| `POST` | `/api/v1/home-bar/items` | 添加酒品 |
+| `PATCH/DELETE` | `/api/v1/home-bar/items/:id` | 更新/删除酒品 |
+| `GET` | `/api/v1/makeable` | 可做酒单 |
+| `GET` | `/api/v1/makeable/purchase-recommendations` | 购买推荐 |
+| `POST` | `/api/v1/recommend/filter` | 约束推荐 |
+| `POST/GET` | `/api/v1/records` | 创建/查看跟做记录 |
+| `GET` | `/api/v1/records/stats` | 个人统计 |
+| `POST/DELETE` | `/api/v1/follow/:userId` | 关注/取关 |
+| `POST/GET` | `/api/v1/recipes/:id/comments` | 发表/查看评论 |
+| `GET/POST` | `/api/v1/challenges` | 主题挑战 |
+
+## 故障排查
+
+### Server 启动失败：port 3000 已被占用
+
+```bash
+lsof -ti :3000 | xargs kill -9
+```
+
+### Docker 容器未运行
+
+```bash
+docker compose up -d
+docker compose ps   # 确认两个容器都是 healthy
+```
+
+### npm install 报 ERESOLVE 错误（前端）
+
+```bash
+npm install --prefix apps/mobile --legacy-peer-deps
+```
+
+### 种子数据报错
+
+种子脚本需要独立的 `SeedModule` 配置，通过 `npm run seed` 运行。如果报数据库连接错误，先检查 `.env` 和 Docker 容器状态。
+
+### 验证码在哪看
+
+MVP 阶段验证码输出在服务端控制台日志中：
+```
+[SMS] Verification code for 13800138000: 482917
+```
+生产环境需对接阿里云短信 / Twilio 等 SMS API。
 
 ## 认证方式
 
