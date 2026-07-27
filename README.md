@@ -97,6 +97,9 @@ cp apps/server/.env.example apps/server/.env
 ```bash
 npm run seed
 # 写入 43 条中文别名、13 个品牌映射、3 个经典配方
+
+# 重要：种子运行后需要重启 Server 以加载别名缓存
+# 在 dev:server 终端按 Ctrl+C 后再 npm run dev:server
 ```
 
 ### 5. 启动服务
