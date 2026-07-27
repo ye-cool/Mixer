@@ -1,4 +1,5 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { useEffect, useRef } from 'react';
+import { NavigationContainer, NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text } from 'react-native';
@@ -43,62 +44,32 @@ function MainTabs() {
         tabBarInactiveTintColor: '#8A8A9A',
       }}
     >
-      <Tab.Screen
-        name="Recipes"
-        component={RecipeListScreen}
-        options={{
-          title: '配方',
-          headerTitle: 'Mixer',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍸</Text>,
-        }}
-      />
-      <Tab.Screen
-        name="Makeable"
-        component={MakeableScreen}
-        options={{
-          title: '可做',
-          headerTitle: '可做酒单',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>✅</Text>,
-        }}
-      />
-      <Tab.Screen
-        name="Recommend"
-        component={RecommendScreen}
-        options={{
-          title: '推荐',
-          headerTitle: '智能推荐',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>✨</Text>,
-        }}
-      />
-      <Tab.Screen
-        name="HomeBar"
-        component={HomeBarScreen}
-        options={{
-          title: '酒柜',
-          headerTitle: '我的酒柜',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍾</Text>,
-        }}
-      />
-      <Tab.Screen
-        name="Archive"
-        component={ArchiveScreen}
-        options={{
-          title: '档案',
-          headerTitle: '我的档案',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>📋</Text>,
-        }}
-      />
+      <Tab.Screen name="Recipes" component={RecipeListScreen} options={{ title: '配方', headerTitle: 'Mixer', tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍸</Text> }} />
+      <Tab.Screen name="Makeable" component={MakeableScreen} options={{ title: '可做', headerTitle: '可做酒单', tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>✅</Text> }} />
+      <Tab.Screen name="Recommend" component={RecommendScreen} options={{ title: '推荐', headerTitle: '智能推荐', tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>✨</Text> }} />
+      <Tab.Screen name="HomeBar" component={HomeBarScreen} options={{ title: '酒柜', headerTitle: '我的酒柜', tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>🍾</Text> }} />
+      <Tab.Screen name="Archive" component={ArchiveScreen} options={{ title: '档案', headerTitle: '我的档案', tabBarIcon: ({ color }) => <Text style={{ fontSize: 22, color }}>📋</Text> }} />
     </Tab.Navigator>
   );
 }
 
 export default function AppNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
+  const navRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
+
+  useEffect(() => {
+    if (!navRef.current) return;
+    if (isAuthenticated) {
+      navRef.current.reset({ index: 0, routes: [{ name: 'Main' }] });
+    } else {
+      navRef.current.reset({ index: 0, routes: [{ name: 'Login' }] });
+    }
+  }, [isAuthenticated]);
 
   if (isLoading) return null;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navRef}>
       <Stack.Navigator
         screenOptions={{
           headerStyle: { backgroundColor: '#1A1A2E' },
@@ -106,17 +77,12 @@ export default function AppNavigator() {
           contentStyle: { backgroundColor: '#0F0F23' },
         }}
       >
-        {isAuthenticated ? (
-          <>
-            <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
-            <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} options={{ title: '配方详情' }} />
-            <Stack.Screen name="AddItem" component={AddItemScreen} options={{ title: '添加酒品', presentation: 'modal' }} />
-            <Stack.Screen name="Making" component={MakingScreen} options={({ route }: any) => ({ title: route.params?.name || '制作中' })} />
-            <Stack.Screen name="MakeRecord" component={MakeRecordScreen} options={{ title: '记录制作', presentation: 'modal' }} />
-          </>
-        ) : (
-          <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-        )}
+        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} options={{ title: '配方详情' }} />
+        <Stack.Screen name="AddItem" component={AddItemScreen} options={{ title: '添加酒品', presentation: 'modal' }} />
+        <Stack.Screen name="Making" component={MakingScreen} options={({ route }: any) => ({ title: route.params?.name || '制作中' })} />
+        <Stack.Screen name="MakeRecord" component={MakeRecordScreen} options={{ title: '记录制作', presentation: 'modal' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
